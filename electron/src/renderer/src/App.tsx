@@ -9377,13 +9377,14 @@ export function App({ configuration }: AppProps = {}): ReactElement {
                   <div className="row-reorder-rail-inner" ref={rowHandlesInnerRef}>
                     {sourceLines.map((_, index) => {
                       const isDragging = rowDrag?.sourceIndex === index;
+                      const isPublished = loopedLineNumbers.has(index);
                       const lineNumber = index;
                       const isReorderable = canReorderLine(index);
                       const dragClassName = rowDragRowClassName(rowDrag, index);
 
                       return (
                         <div
-                          className={`row-reorder-row ${dragClassName}`}
+                          className={`row-reorder-row ${isPublished ? "published-line" : ""} ${dragClassName}`}
                           key={`row-reorder-${index}-${sourceLines.length}`}
                         >
                           {isReorderable ? (

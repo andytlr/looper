@@ -70,11 +70,6 @@
   --titlebar-control-foreground-hover: #ffffff;
   --bg-header-icon: rgba(255, 255, 255, 0.06);
   --bg-highlighted-editor-line: rgba(255, 255, 255, 0.1);
-  --bg-published-editor-line: color-mix(
-    in srgb,
-    var(--text-editor-subtitle) 5%,
-    var(--bg-editor-opaque)
-  );
   --divider-results: rgba(255, 255, 255, 0.1);
   --divider-content: rgba(255, 255, 255, 0.09);
   --sheet-control-hover-bg: rgba(255, 255, 255, 0.08);
@@ -3368,6 +3363,10 @@ body:has(.looper-shell[data-view-mode="library"]),
   height: var(--row-height);
 }
 
+.row-reorder-row.published-line .line-number-text {
+  color: var(--text-editor-subtitle);
+}
+
 .line-number-gripper,
 .line-number-lock {
   display: block;
@@ -3428,11 +3427,6 @@ body:has(.looper-shell[data-view-mode="library"]),
 
 .editor-highlight-viewport.has-interactive-tokens {
   z-index: auto;
-}
-
-.highlight-row.published-line {
-  position: relative;
-  background: var(--bg-published-editor-line);
 }
 
 .highlight-layer,
@@ -3717,7 +3711,6 @@ body:has(.looper-shell[data-view-mode="library"]),
 
 .publish-line-button.active {
   color: var(--text-editor-subtitle);
-  background: var(--bg-published-editor-line);
   opacity: 1;
 }
 

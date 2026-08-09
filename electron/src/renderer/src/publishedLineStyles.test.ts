@@ -3,19 +3,26 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+const app = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
 
-test("uses one opaque surface for the published row and its arrow gutter", () => {
+test("limits the published treatment to the arrow and line number", () => {
+  assert.doesNotMatch(css, /--bg-published-editor-line/);
+  assert.doesNotMatch(css, /\.highlight-row\.published-line\s*\{/s);
   assert.match(
     css,
-    /--bg-published-editor-line:\s*color-mix\(\s*in srgb,\s*var\(--text-editor-subtitle\) 5%,\s*var\(--bg-editor-opaque\)\s*\)/s
+    /\.publish-line-button\.active\s*\{[^}]*color:\s*var\(--text-editor-subtitle\)[^}]*\}/s
+  );
+  assert.doesNotMatch(
+    css,
+    /\.publish-line-button\.active\s*\{[^}]*background:/s
   );
   assert.match(
     css,
-    /\.highlight-row\.published-line\s*\{[^}]*background:\s*var\(--bg-published-editor-line\)/s
+    /\.row-reorder-row\.published-line \.line-number-text\s*\{[^}]*color:\s*var\(--text-editor-subtitle\)/s
   );
   assert.match(
-    css,
-    /\.publish-line-button\.active\s*\{[^}]*background:\s*var\(--bg-published-editor-line\)/s
+    app,
+    /className=\{`row-reorder-row \$\{isPublished \? "published-line" : ""\} \$\{dragClassName\}`\}/s
   );
 });
 
