@@ -6,7 +6,7 @@ import "./globals.css";
 
 const siteTitle = "Looper — Notebook calculations that change over time";
 const siteDescription =
-  "An open-source notebook calculator for Mac and Windows. Write natural calculations and use loop to model how values change over time.";
+  "Looper is an open-source notebook calculator for Mac. Write natural, readable calculations and use the magic word loop to model how values change over time.";
 
 export const metadata: Metadata = {
   applicationName: "Looper",

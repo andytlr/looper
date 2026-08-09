@@ -38,6 +38,11 @@ test("publishes rich social sharing metadata with the canonical social card", as
   assert.match(layout, /twitter:\s*\{/);
   assert.match(layout, /card:\s*"summary_large_image"/);
   assert.match(layout, /\/marketing\/social-card\.png/);
+  assert.ok(
+    layout.includes(
+      "Looper is an open-source notebook calculator for Mac. Write natural, readable calculations and use the magic word loop to model how values change over time."
+    )
+  );
 
   assert.deepEqual(
     await pngDimensions(new URL("marketing/social-card.png", publicRoot)),
