@@ -44,16 +44,14 @@ const macLooperICloudDirectoryName = "Looper";
 type DefaultLocalSheetDirectoryOptions = {
   homePath?: string;
   pathExists?: (path: string) => boolean;
-  platform?: NodeJS.Platform;
 };
 
 export function defaultLocalSheetDirectoryPath(
   userDataPath: string,
   options: DefaultLocalSheetDirectoryOptions = {}
 ): string {
-  const platform = options.platform ?? process.platform;
   const homePath = options.homePath;
-  if (platform === "darwin" && homePath) {
+  if (homePath) {
     const mobileDocumentsPath = join(homePath, "Library", "Mobile Documents");
     const iCloudDrivePath = join(
       mobileDocumentsPath,

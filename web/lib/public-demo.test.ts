@@ -20,13 +20,9 @@ test("runs the public site as an interactive, disposable demo", async () => {
   assert.match(app, /const \[clientReady, setClientReady\] = useState\(false\)/);
   assert.doesNotMatch(app, /import\("\.\.\/\.\.\/electron\/src\/renderer\/src\/App"\)/);
   assert.match(app, /window\.looper = createBrowserLooperApi\(\)/);
-  assert.match(app, /import looperWebIcon from "\.\.\/\.\.\/electron\/build\/icon\.ico"/);
+  assert.match(app, /import looperWebIcon from "\.\.\/\.\.\/electron\/build\/icon\.png"/);
   assert.match(app, /libraryIconSource:\s*looperWebIconSource/);
-  assert.match(
-    app,
-    /setDownloadPlatform\(downloadPlatformForUserAgent\(window\.navigator\.userAgent\)\)/
-  );
-  assert.match(app, /downloadPlatform,/);
+  assert.doesNotMatch(app, /userAgent|downloadPlatform/);
   assert.match(app, /publicDemoMode: true/);
   assert.doesNotMatch(app + home + api, /SUPABASE|supabase|stripe|billing\/checkout/);
 
@@ -66,4 +62,6 @@ test("keeps the restored Looper demo identity and source link", async () => {
   assert.match(sharedApp, /to manipulate calculations over time\./);
   assert.match(sharedApp, /https:\/\/github\.com\/rorourke\/looper/);
   assert.match(sharedApp, /<span>View Source<\/span>/);
+  assert.match(sharedApp, /const downloadAppLabel = "Get Mac App"/);
+  assert.match(sharedApp, /const downloadPath = "\/download"/);
 });

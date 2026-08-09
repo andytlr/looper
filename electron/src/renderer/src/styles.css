@@ -172,14 +172,6 @@
   text-rendering: optimizeLegibility;
 }
 
-:root[data-platform="win32"] {
-  --font-system: "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
-  --font-editor: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  --window-edge-inset: 12px;
-  --titlebar-content-width: 100%;
-  --titlebar-left-inset: var(--window-edge-inset);
-}
-
 :root[data-theme="light"] {
   --bg-base: #ffffff;
   --bg-editor: rgba(0, 0, 0, 0.01);

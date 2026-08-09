@@ -6,15 +6,12 @@ export const debugSettingsIpcChannels = {
   getDemoTime: "debug-settings:get-demo-time",
   getSignedOutPreview: "debug-settings:get-signed-out-preview",
   getUpdateButtonPreview: "debug-settings:get-update-button-preview",
-  getWindowsClientSpoof: "debug-settings:get-windows-client-spoof",
   setBillingPreview: "debug-settings:set-billing-preview",
   setDemoTime: "debug-settings:set-demo-time",
   setSignedOutPreview: "debug-settings:set-signed-out-preview",
   setUpdateButtonPreview: "debug-settings:set-update-button-preview",
-  setWindowsClientSpoof: "debug-settings:set-windows-client-spoof",
   showBillingDialog: "debug-settings:show-billing-dialog",
-  signedOutPreviewChanged: "debug-settings:signed-out-preview-changed",
-  windowsClientSpoofChanged: "debug-settings:windows-client-spoof-changed"
+  signedOutPreviewChanged: "debug-settings:signed-out-preview-changed"
 } as const;
 
 export const billingPreviewModes = [

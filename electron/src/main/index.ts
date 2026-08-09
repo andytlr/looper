@@ -62,8 +62,7 @@ import {
   applicationSettingsIpcChannels,
   parseApplicationSettingsMenuState,
   type ApplicationSettingsCommand,
-  type ApplicationSettingsMenuState,
-  type ApplicationTheme
+  type ApplicationSettingsMenuState
 } from "../shared/applicationSettings";
 import {
   appUpdateIpcChannels,
@@ -170,7 +169,6 @@ let demoTimeEnabled = false;
 let signedOutPreviewEnabled = false;
 let billingPreviewMode: BillingPreviewMode = "live";
 let updateButtonPreviewEnabled = false;
-let windowsClientSpoofEnabled = false;
 let actualAppUpdateState: AppUpdateState = idleAppUpdateState;
 let appUpdateDownloadStartedAt = 0;
 let appUpdateExitWatchdogArmed = false;
@@ -869,10 +867,6 @@ function registerIpc(): void {
     () => updateButtonPreviewEnabled
   );
   registerTrustedIpcHandler(
-    debugSettingsIpcChannels.getWindowsClientSpoof,
-    () => windowsClientSpoofEnabled
-  );
-  registerTrustedIpcHandler(
     debugSettingsIpcChannels.setDemoTime,
     (_event, enabled: unknown) => {
       requireDebugSettingsAccess();
@@ -914,17 +908,6 @@ function registerIpc(): void {
       }
       setUpdateButtonPreviewEnabled(enabled);
       return updateButtonPreviewEnabled;
-    }
-  );
-  registerTrustedIpcHandler(
-    debugSettingsIpcChannels.setWindowsClientSpoof,
-    (_event, enabled: unknown) => {
-      requireDebugSettingsAccess();
-      if (typeof enabled !== "boolean") {
-        throw new Error("Invalid Windows client spoof setting.");
-      }
-      setWindowsClientSpoofEnabled(enabled);
-      return windowsClientSpoofEnabled;
     }
   );
   registerTrustedIpcHandler(
@@ -1300,18 +1283,6 @@ function setUpdateButtonPreviewEnabled(enabled: boolean): void {
   broadcastAppUpdateState();
 }
 
-function setWindowsClientSpoofEnabled(enabled: boolean): void {
-  windowsClientSpoofEnabled = enabled && debugSettingsAreAvailable();
-  const menuItem = Menu.getApplicationMenu()?.getMenuItemById(
-    "debug-spoof-client-as-windows"
-  );
-  if (menuItem) menuItem.checked = windowsClientSpoofEnabled;
-  mainWindow?.webContents.send(
-    debugSettingsIpcChannels.windowsClientSpoofChanged,
-    windowsClientSpoofEnabled
-  );
-}
-
 async function installDownloadedAppUpdate(): Promise<boolean> {
   const state = presentedAppUpdateState();
   if (state.status !== "available") {
@@ -1485,16 +1456,8 @@ function setVerifiedCloudAccount(account: AccountSummary | null): void {
     setSignedOutPreviewEnabled(false);
     setBillingPreviewMode("live");
     setUpdateButtonPreviewEnabled(false);
-    setWindowsClientSpoofEnabled(false);
   }
   updateApplicationSettingsMenu();
-}
-
-function setApplicationTheme(theme: ApplicationTheme): void {
-  applicationSettingsMenuState = { ...applicationSettingsMenuState, theme };
-  nativeTheme.themeSource = theme;
-  sendApplicationSettingsCommand({ theme, type: "set-theme" });
-  installApplicationMenu();
 }
 
 function updateApplicationSettingsMenu(): void {
@@ -1504,7 +1467,6 @@ function updateApplicationSettingsMenu(): void {
   const updateButtonPreviewItem = menu.getMenuItemById(
     "debug-update-button-preview"
   );
-  const debugSeparator = menu.getMenuItemById("settings-debug-separator");
   const debugMenu = menu.getMenuItemById("debug-menu");
   const debugSettingsAvailable = debugSettingsAreAvailable();
   const debugMenuItemIds = [
@@ -1515,7 +1477,6 @@ function updateApplicationSettingsMenu(): void {
   if (updateButtonPreviewItem) {
     updateButtonPreviewItem.checked = updateButtonPreviewEnabled;
   }
-  if (debugSeparator) debugSeparator.visible = debugSettingsAvailable;
   if (debugMenu) {
     debugMenu.enabled = debugSettingsAvailable;
     debugMenu.visible = debugSettingsAvailable;
@@ -1524,14 +1485,12 @@ function updateApplicationSettingsMenu(): void {
     const item = menu.getMenuItemById(id);
     if (item) {
       item.enabled = debugSettingsAvailable;
-      item.visible =
-        process.platform === "darwin" || debugSettingsAvailable;
+      item.visible = true;
     }
   }
 }
 
 function installApplicationMenu(): void {
-  const selectedTheme = applicationSettingsMenuState.theme;
   const debugSettingsAvailable = debugSettingsAreAvailable();
   const debugMenuItems = (
     visible = debugSettingsAvailable,
@@ -1559,46 +1518,6 @@ function installApplicationMenu(): void {
       visible
     }
   ];
-  const settingsMenu: Electron.MenuItemConstructorOptions = {
-    label: "Settings",
-    submenu: [
-      {
-        label: "Appearance",
-        submenu: [
-          {
-            checked: selectedTheme === "system",
-            click: () => setApplicationTheme("system"),
-            id: "settings-theme-system",
-            label: "System",
-            type: "radio"
-          },
-          {
-            checked: selectedTheme === "dark",
-            click: () => setApplicationTheme("dark"),
-            id: "settings-theme-dark",
-            label: "Dark",
-            type: "radio"
-          },
-          {
-            checked: selectedTheme === "light",
-            click: () => setApplicationTheme("light"),
-            id: "settings-theme-light",
-            label: "Light",
-            type: "radio"
-          }
-        ]
-      },
-      {
-        id: "settings-debug-separator",
-        type: "separator",
-        visible: debugSettingsAvailable
-      },
-      ...debugMenuItems().map((item) => ({
-        ...item,
-        label: `Debug: ${item.label}`
-      }))
-    ]
-  };
   const debugMenu: Electron.MenuItemConstructorOptions = {
     id: "debug-menu",
     label: "Debug",
@@ -1606,34 +1525,29 @@ function installApplicationMenu(): void {
     submenu: debugMenuItems(true, true)
   };
   const template: Electron.MenuItemConstructorOptions[] = [
-    ...(process.platform === "darwin"
-      ? [
-          {
-            label: app.name,
-            submenu: [
-              { role: "about" as const },
-              { type: "separator" as const },
-              {
-                accelerator: "CommandOrControl+,",
-                click: () => openLooperMenu(),
-                label: "Settings…"
-              },
-              { type: "separator" as const },
-              { role: "services" as const },
-              { type: "separator" as const },
-              { role: "hide" as const },
-              { role: "hideOthers" as const },
-              { role: "unhide" as const },
-              { type: "separator" as const },
-              { role: "quit" as const }
-            ]
-          }
-        ]
-      : []),
+    {
+      label: app.name,
+      submenu: [
+        { role: "about" },
+        { type: "separator" },
+        {
+          accelerator: "CommandOrControl+,",
+          click: () => openLooperMenu(),
+          label: "Settings…"
+        },
+        { type: "separator" },
+        { role: "services" },
+        { type: "separator" },
+        { role: "hide" },
+        { role: "hideOthers" },
+        { role: "unhide" },
+        { type: "separator" },
+        { role: "quit" }
+      ]
+    },
     { role: "fileMenu" },
     { role: "editMenu" },
     { role: "viewMenu" },
-    ...(process.platform === "darwin" ? [] : [settingsMenu]),
     { role: "windowMenu" },
     {
       label: "Help",
@@ -1660,12 +1574,10 @@ function installApplicationMenu(): void {
   ];
 
   const applicationMenu = Menu.buildFromTemplate(template);
-  if (process.platform === "darwin") {
-    applicationMenu.insert(
-      applicationMenu.items.length - 1,
-      new MenuItem(debugMenu)
-    );
-  }
+  applicationMenu.insert(
+    applicationMenu.items.length - 1,
+    new MenuItem(debugMenu)
+  );
   Menu.setApplicationMenu(applicationMenu);
 }
 
@@ -1685,11 +1597,8 @@ function createWindow(): void {
     minHeight: 640,
     show: false,
     title: "Looper",
-    autoHideMenuBar: process.platform === "win32",
-    titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
-    ...(process.platform === "darwin"
-      ? { trafficLightPosition: { x: 18, y: 17 } }
-      : {}),
+    titleBarStyle: "hiddenInset",
+    trafficLightPosition: { x: 18, y: 17 },
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#000000" : "#ffffff",
     webPreferences: {
       preload: join(mainDir, "../preload/index.cjs"),
@@ -1739,7 +1648,7 @@ function createWindow(): void {
     event.preventDefault();
   });
   createdWindow.webContents.on("before-input-event", (event, input) => {
-    const command = contentZoomCommandForKeyInput(input, process.platform);
+    const command = contentZoomCommandForKeyInput(input);
     if (!command) return;
 
     event.preventDefault();
@@ -1857,6 +1766,11 @@ async function startApplicationUpdates(): Promise<void> {
 registerIpc();
 
 app.whenReady().then(async () => {
+  if (process.platform !== "darwin") {
+    console.error("Looper is currently available for macOS only.");
+    app.exit(1);
+    return;
+  }
   registerPackagedRendererProtocol();
   await removeLegacyMarketDataSettings();
   installApplicationMenu();
@@ -1871,10 +1785,4 @@ app.whenReady().then(async () => {
       mainWindow.focus();
     }
   });
-});
-
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit();
-  }
 });

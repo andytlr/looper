@@ -89,8 +89,6 @@ export type BrowserLooperApi = CloudAccountApi &
     setBillingPreview: (mode: BillingPreviewMode) => Promise<BillingPreviewMode>;
     getUpdateButtonPreview: () => Promise<boolean>;
     setUpdateButtonPreview: (enabled: boolean) => Promise<boolean>;
-    getWindowsClientSpoof: () => Promise<boolean>;
-    setWindowsClientSpoof: (enabled: boolean) => Promise<boolean>;
     getAppUpdateState: () => Promise<AppUpdateState>;
     installAppUpdate: () => Promise<boolean>;
     onAppUpdateStateChanged: (
@@ -104,9 +102,6 @@ export type BrowserLooperApi = CloudAccountApi &
       callback: (enabled: boolean) => void
     ) => () => void;
     onDemoTimeChanged: (callback: (enabled: boolean) => void) => () => void;
-    onWindowsClientSpoofChanged: (
-      callback: (enabled: boolean) => void
-    ) => () => void;
     onContentZoom: (callback: (command: ContentZoomCommand) => void) => () => void;
     getNativeSourceStatus: () => Promise<NativeSourceStatus>;
     openDocument: () => Promise<OpenDocumentResult>;
@@ -284,8 +279,6 @@ export function createBrowserLooperApi(): BrowserLooperApi {
     async setBillingPreview() { return "live"; },
     async getUpdateButtonPreview() { return false; },
     async setUpdateButtonPreview() { return false; },
-    async getWindowsClientSpoof() { return false; },
-    async setWindowsClientSpoof() { return false; },
     async getAppUpdateState() { return { status: "idle" }; },
     async installAppUpdate() { return false; },
     onAppUpdateStateChanged: noSubscription,
@@ -293,7 +286,6 @@ export function createBrowserLooperApi(): BrowserLooperApi {
     onShowBillingDialog: noSubscription,
     onSignedOutPreviewChanged: noSubscription,
     onDemoTimeChanged: noSubscription,
-    onWindowsClientSpoofChanged: noSubscription,
     onContentZoom: noSubscription,
     async getNativeSourceStatus() {
       return {

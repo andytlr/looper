@@ -196,10 +196,6 @@ const looperApi = {
     invokeMain(debugSettingsIpcChannels.getUpdateButtonPreview),
   setUpdateButtonPreview: (enabled: boolean): Promise<boolean> =>
     invokeMain(debugSettingsIpcChannels.setUpdateButtonPreview, enabled),
-  getWindowsClientSpoof: (): Promise<boolean> =>
-    invokeMain(debugSettingsIpcChannels.getWindowsClientSpoof),
-  setWindowsClientSpoof: (enabled: boolean): Promise<boolean> =>
-    invokeMain(debugSettingsIpcChannels.setWindowsClientSpoof, enabled),
   getAppUpdateState: (): Promise<AppUpdateState> =>
     invokeMain(appUpdateIpcChannels.getState),
   installAppUpdate: (): Promise<boolean> =>
@@ -247,19 +243,6 @@ const looperApi = {
     ipcRenderer.on(debugSettingsIpcChannels.demoTimeChanged, listener);
     return () =>
       ipcRenderer.removeListener(debugSettingsIpcChannels.demoTimeChanged, listener);
-  },
-  onWindowsClientSpoofChanged: (
-    callback: (enabled: boolean) => void
-  ): (() => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, enabled: unknown): void => {
-      if (typeof enabled === "boolean") callback(enabled);
-    };
-    ipcRenderer.on(debugSettingsIpcChannels.windowsClientSpoofChanged, listener);
-    return () =>
-      ipcRenderer.removeListener(
-        debugSettingsIpcChannels.windowsClientSpoofChanged,
-        listener
-      );
   },
   onContentZoom: (callback: (command: ContentZoomCommand) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, command: unknown): void => {

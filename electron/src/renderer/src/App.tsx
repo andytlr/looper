@@ -180,10 +180,7 @@ import {
   normalizeContentFontScale,
   type ContentZoomCommand
 } from "../../shared/contentZoom";
-import {
-  resolveDownloadPlatform,
-  shouldShowDownloadAppButton
-} from "./downloadLinkPreference";
+import { shouldShowDownloadAppButton } from "./downloadLinkPreference";
 import { sortSheetsByLastModified } from "./librarySorting";
 import { shouldEscapeToDocumentLibrary } from "./sheetNavigation";
 import {
@@ -248,7 +245,6 @@ const billingPreviewMenuOptions: ReadonlyArray<
 
 export type AppConfiguration = Readonly<{
   browserHistoryNavigation?: boolean;
-  downloadPlatform?: "macos" | "windows";
   editorContentStartsBelowHeader: boolean;
   headerControlSize: HeaderControlSize;
   libraryIconSource?: string;
@@ -401,7 +397,7 @@ function currentRuntimePlatform(): string {
 }
 
 function currentLocalDeviceLabel(): string {
-  return currentRuntimePlatform() === "win32" ? "this PC" : "this Mac";
+  return "this Mac";
 }
 
 function currentPrimaryShortcutPrefix(): string {
@@ -2226,8 +2222,6 @@ export function App({ configuration }: AppProps = {}): ReactElement {
   const [adminAccessStatus, setAdminAccessStatus] =
     useState<AdminAccessStatus>("denied");
   const [isAdminMfaDialogOpen, setIsAdminMfaDialogOpen] = useState(false);
-  const [windowsClientSpoofEnabled, setWindowsClientSpoofEnabled] =
-    useState(false);
   const libraryDocuments = demoTimeEnabled
     ? demoLibraryDocuments
     : actualLibraryDocuments;
@@ -2505,23 +2499,6 @@ export function App({ configuration }: AppProps = {}): ReactElement {
       unsubscribe();
     };
   }, [applyDemoTime]);
-
-  useEffect(() => {
-    let active = true;
-    let receivedChange = false;
-    const unsubscribe = window.looper.onWindowsClientSpoofChanged((enabled) => {
-      receivedChange = true;
-      setWindowsClientSpoofEnabled(enabled);
-    });
-    void window.looper.getWindowsClientSpoof().then((enabled) => {
-      if (active && !receivedChange) setWindowsClientSpoofEnabled(enabled);
-    });
-
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
 
   useEffect(() => {
     if (String(window.looper.platform) !== "darwin") return;
@@ -2919,14 +2896,8 @@ export function App({ configuration }: AppProps = {}): ReactElement {
     alwaysShow: alwaysShowDownloadAppButton,
     runtimePlatform: window.looper.platform
   });
-  const downloadPlatform = resolveDownloadPlatform({
-    configuredPlatform: configuration?.downloadPlatform,
-    runtimePlatform,
-    spoofWindows: windowsClientSpoofEnabled
-  });
-  const downloadAppLabel =
-    downloadPlatform === "windows" ? "Get Windows App" : "Get Mac App";
-  const downloadPath = `/download?platform=${downloadPlatform}`;
+  const downloadAppLabel = "Get Mac App";
+  const downloadPath = "/download";
   const downloadHref =
     runtimePlatform === "web"
       ? downloadPath
@@ -4993,11 +4964,7 @@ export function App({ configuration }: AppProps = {}): ReactElement {
     setIsLibrarySettingsMenuOpen(false);
     try {
       await window.looper.revealLocalSheetDirectory();
-      setMessage(
-        runtimePlatform === "darwin"
-          ? "Opened the source folder in Finder"
-          : "Opened the source folder in File Explorer"
-      );
+      setMessage("Opened the source folder in Finder");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "The source folder could not be opened."
@@ -6491,20 +6458,6 @@ export function App({ configuration }: AppProps = {}): ReactElement {
       );
     }
   }, [updateButtonPreviewEnabled]);
-
-  const toggleWindowsClientSpoof = useCallback(async (): Promise<void> => {
-    try {
-      setWindowsClientSpoofEnabled(
-        await window.looper.setWindowsClientSpoof(!windowsClientSpoofEnabled)
-      );
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Could not update the Windows client spoof."
-      );
-    }
-  }, [windowsClientSpoofEnabled]);
 
   const installAppUpdate = useCallback(async (): Promise<void> => {
     if (appUpdateState.status !== "available") return;
@@ -8764,11 +8717,7 @@ export function App({ configuration }: AppProps = {}): ReactElement {
                                   className="settings-menu-item-icon"
                                   icon={FolderOpen}
                                 />
-                                <span>
-                                  {runtimePlatform === "darwin"
-                                    ? "Show Source in Finder"
-                                    : "Show Source in File Explorer"}
-                                </span>
+                                <span>Show Source in Finder</span>
                               </span>
                             </button>
                           </div>

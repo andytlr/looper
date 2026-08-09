@@ -6,6 +6,9 @@
   "author": "Ryan O'Rourke <ryano@hey.com>",
   "homepage": "https://looper.app",
   "private": true,
+  "os": [
+    "darwin"
+  ],
   "packageManager": "pnpm@11.9.0",
   "type": "module",
   "main": "out/main/index.js",
@@ -19,8 +22,6 @@
     "preview": "electron-vite preview",
     "dist": "../script/package_macos.sh release all",
     "dist:unsigned": "../script/package_macos.sh unsigned arm64",
-    "dist:windows": "../script/package_windows.sh x64",
-    "dist:windows:arm64": "../script/package_windows.sh arm64",
     "dist:installer:unsigned": "../script/package_macos_installer.sh unsigned",
     "preview:installer": "../script/preview_macos_installer.sh"
   },
@@ -94,22 +95,6 @@
         "dmg",
         "zip"
       ]
-    },
-    "win": {
-      "artifactName": "${productName}-${version}-Windows-${arch}.${ext}",
-      "icon": "build/icon.ico",
-      "target": [
-        "nsis",
-        "zip"
-      ]
-    },
-    "nsis": {
-      "allowToChangeInstallationDirectory": true,
-      "buildUniversalInstaller": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "oneClick": false,
-      "perMachine": false
     }
   }
 }

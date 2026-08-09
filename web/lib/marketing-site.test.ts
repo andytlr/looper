@@ -16,11 +16,12 @@ async function pngDimensions(path: URL): Promise<{ height: number; width: number
 }
 
 test("serves the account-free interactive Looper demo", async () => {
-  const [page, layout, sitemap, robots] = await Promise.all([
+  const [page, layout, sitemap, robots, downloadRoute] = await Promise.all([
     readFile(new URL("page.tsx", appRoot), "utf8"),
     readFile(new URL("layout.tsx", appRoot), "utf8"),
     readFile(new URL("sitemap.ts", appRoot), "utf8"),
-    readFile(new URL("robots.ts", appRoot), "utf8")
+    readFile(new URL("robots.ts", appRoot), "utf8"),
+    readFile(new URL("download/route.ts", appRoot), "utf8")
   ]);
 
   assert.match(page, /<LooperWebApp \/>/);
@@ -28,6 +29,10 @@ test("serves the account-free interactive Looper demo", async () => {
   assert.match(layout, /renderer\/src\/styles\.css/);
   assert.match(layout, /accountDialog\.css/);
   assert.match(layout, /viewportFit:\s*"cover"/);
+  assert.match(layout, /notebook calculator for Mac\./);
+  assert.match(downloadRoute, /requestedPlatform !== "macos"/);
+  assert.match(downloadRoute, /available for macOS only/);
+  assert.doesNotMatch(downloadRoute, /user-agent|User-Agent/);
   assert.doesNotMatch(sitemap, /privacy|support|terms/);
   assert.match(robots, /disallow: \["\/api\/"\]/);
 });

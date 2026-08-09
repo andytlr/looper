@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import {
-  resolveDownloadPlatform,
-  shouldShowDownloadAppButton
-} from "./downloadLinkPreference.ts";
+import { shouldShowDownloadAppButton } from "./downloadLinkPreference.ts";
 
 const stylesUrl = new URL("./styles.css", import.meta.url);
 
@@ -23,13 +20,6 @@ test("always shows Get App on the web and hides it in the app", () => {
     }),
     false
   );
-  assert.equal(
-    shouldShowDownloadAppButton({
-      alwaysShow: false,
-      runtimePlatform: "win32"
-    }),
-    false
-  );
 });
 
 test("supports the desktop debug override", () => {
@@ -39,24 +29,6 @@ test("supports the desktop debug override", () => {
       runtimePlatform: "darwin"
     }),
     true
-  );
-});
-
-test("spoofs the Windows download language and target in debug mode", () => {
-  assert.equal(
-    resolveDownloadPlatform({
-      configuredPlatform: "macos",
-      runtimePlatform: "darwin",
-      spoofWindows: true
-    }),
-    "windows"
-  );
-  assert.equal(
-    resolveDownloadPlatform({
-      runtimePlatform: "darwin",
-      spoofWindows: false
-    }),
-    "macos"
   );
 });
 

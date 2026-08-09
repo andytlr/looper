@@ -15,13 +15,10 @@ export const maximumContentFontScale = 11;
 export const defaultContentFontSize = 16;
 
 export function contentZoomCommandForKeyInput(
-  input: ContentZoomKeyInput,
-  platform: NodeJS.Platform
+  input: ContentZoomKeyInput
 ): ContentZoomCommand | undefined {
   if (input.type !== "keyDown" || input.alt) return undefined;
-
-  const hasPrimaryModifier = platform === "darwin" ? input.meta : input.control;
-  if (!hasPrimaryModifier) return undefined;
+  if (!input.meta) return undefined;
 
   if (input.key === "+" || input.key === "=") return "increase";
   if (input.key === "-" || input.key === "_") return "decrease";

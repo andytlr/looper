@@ -4,9 +4,9 @@
 
 # Looper
 
-Looper is an open-source notebook calculator for Mac and Windows. Write natural, readable calculations and use the magic word `loop` to model how values change over time.
+Looper is an open-source notebook calculator for Mac. Write natural, readable calculations and use the magic word `loop` to model how values change over time.
 
-[Download Looper](https://looper.app/download) · [Report an issue](https://github.com/rorourke/looper/issues)
+[Download Looper for Mac](https://looper.app/download) · [Report an issue](https://github.com/rorourke/looper/issues)
 
 <p align="center">
   <picture>

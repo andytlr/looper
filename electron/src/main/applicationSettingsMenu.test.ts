@@ -48,9 +48,7 @@ test("opens the in-app Looper menu from the native Settings shortcut", async () 
     readFile(appSourceUrl, "utf8")
   ]);
 
-  assert.match(mainSource, /id: "settings-theme-system"/);
-  assert.match(mainSource, /id: "settings-theme-dark"/);
-  assert.match(mainSource, /id: "settings-theme-light"/);
+  assert.doesNotMatch(mainSource, /id: "settings-theme-/);
   assert.match(mainSource, /accelerator: "CommandOrControl\+,"/);
   assert.match(mainSource, /label: "Settings…"/);
   assert.match(mainSource, /click: \(\) => openLooperMenu\(\)/);

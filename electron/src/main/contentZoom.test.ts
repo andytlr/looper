@@ -18,46 +18,36 @@ const macInput = {
 };
 
 test("maps macOS page-zoom shortcuts to content zoom commands", () => {
-  assert.equal(contentZoomCommandForKeyInput(macInput, "darwin"), "increase");
+  assert.equal(contentZoomCommandForKeyInput(macInput), "increase");
   assert.equal(
-    contentZoomCommandForKeyInput({ ...macInput, key: "=" }, "darwin"),
+    contentZoomCommandForKeyInput({ ...macInput, key: "=" }),
     "increase"
   );
   assert.equal(
-    contentZoomCommandForKeyInput({ ...macInput, key: "-" }, "darwin"),
+    contentZoomCommandForKeyInput({ ...macInput, key: "-" }),
     "decrease"
   );
   assert.equal(
-    contentZoomCommandForKeyInput({ ...macInput, key: "0" }, "darwin"),
+    contentZoomCommandForKeyInput({ ...macInput, key: "0" }),
     "reset"
-  );
-});
-
-test("supports the control-key equivalent outside macOS", () => {
-  assert.equal(
-    contentZoomCommandForKeyInput(
-      { ...macInput, control: true, meta: false },
-      "win32"
-    ),
-    "increase"
   );
 });
 
 test("leaves unrelated and modified key input alone", () => {
   assert.equal(
-    contentZoomCommandForKeyInput({ ...macInput, meta: false }, "darwin"),
+    contentZoomCommandForKeyInput({ ...macInput, meta: false }),
     undefined
   );
   assert.equal(
-    contentZoomCommandForKeyInput({ ...macInput, alt: true }, "darwin"),
+    contentZoomCommandForKeyInput({ ...macInput, alt: true }),
     undefined
   );
   assert.equal(
-    contentZoomCommandForKeyInput({ ...macInput, type: "keyUp" }, "darwin"),
+    contentZoomCommandForKeyInput({ ...macInput, type: "keyUp" }),
     undefined
   );
   assert.equal(
-    contentZoomCommandForKeyInput({ ...macInput, key: "s" }, "darwin"),
+    contentZoomCommandForKeyInput({ ...macInput, key: "s" }),
     undefined
   );
 });

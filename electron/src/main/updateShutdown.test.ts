@@ -91,7 +91,7 @@ test("the update exit watchdog fails closed outside a valid macOS app process", 
     armMacUpdateExitWatchdog({
       executablePath: "/Applications/Looper.app/Contents/MacOS/Looper",
       pid: 12_345,
-      platform: "win32",
+      platform: "linux",
       readProcessIdentity: () => undefined,
       spawnWatchdog
     }),

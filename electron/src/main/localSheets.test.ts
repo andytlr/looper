@@ -17,8 +17,7 @@ test("new Mac sheets default to a Looper folder in iCloud Drive", () => {
   assert.equal(
     defaultLocalSheetDirectoryPath(userDataPath, {
       homePath,
-      pathExists: () => true,
-      platform: "darwin"
+      pathExists: () => true
     }),
     join(
       homePath,
@@ -36,16 +35,7 @@ test("local sheet defaults fall back when iCloud Drive is unavailable", () => {
   assert.equal(
     defaultLocalSheetDirectoryPath(userDataPath, {
       homePath,
-      pathExists: () => false,
-      platform: "darwin"
-    }),
-    join(userDataPath, "sheets")
-  );
-  assert.equal(
-    defaultLocalSheetDirectoryPath(userDataPath, {
-      homePath,
-      pathExists: () => true,
-      platform: "win32"
+      pathExists: () => false
     }),
     join(userDataPath, "sheets")
   );

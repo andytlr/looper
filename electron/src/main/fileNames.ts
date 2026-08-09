@@ -1,6 +1,4 @@
-const forbiddenWindowsFileNameCharacters = /[\u0000-\u001f\u007f<>:"/\\|?*]/g;
-const reservedWindowsFileName =
-  /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
+const forbiddenFileNameCharacters = /[\u0000-\u001f\u007f:/]/g;
 
 export function safeFileName(
   value: string,
@@ -10,14 +8,11 @@ export function safeFileName(
     .normalize("NFC")
     .trim()
     .replace(/\.loop$/i, "")
-    .replace(forbiddenWindowsFileNameCharacters, "-")
+    .replace(forbiddenFileNameCharacters, "-")
     .replace(/^\.+$/, "")
     .trim()
     .slice(0, 96)
     .trim()
     .replace(/[ .]+$/g, "");
-  if (!normalizedFileName) return fallback;
-  return reservedWindowsFileName.test(normalizedFileName)
-    ? `_${normalizedFileName}`
-    : normalizedFileName;
+  return normalizedFileName || fallback;
 }
