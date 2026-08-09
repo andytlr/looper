@@ -20,10 +20,10 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        alt: "Looper showing a mortgage calculation changing year by year",
-        height: 630,
+        alt: "Looper homepage showing notebook calculation examples in dark mode",
+        height: 1260,
         url: "/marketing/social-card.png",
-        width: 1200
+        width: 2400
       }
     ],
     locale: "en_US",

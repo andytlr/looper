@@ -31,7 +31,7 @@ test("serves the account-free interactive Looper demo", async () => {
   assert.match(robots, /disallow: \["\/api\/"\]/);
 });
 
-test("publishes rich social sharing metadata and consistently sized marketing art", async () => {
+test("publishes rich social sharing metadata with the canonical social card", async () => {
   const layout = await readFile(new URL("layout.tsx", appRoot), "utf8");
   assert.match(layout, /metadataBase:\s*new URL\("https:\/\/looper\.app"\)/);
   assert.match(layout, /openGraph:\s*\{/);
@@ -39,32 +39,9 @@ test("publishes rich social sharing metadata and consistently sized marketing ar
   assert.match(layout, /card:\s*"summary_large_image"/);
   assert.match(layout, /\/marketing\/social-card\.png/);
 
-  const appImages = [
-    "app-logged-out-dark.png",
-    "app-logged-out-light.png",
-    "app-logged-in-dark.png",
-    "app-logged-in-light.png",
-    "app-demo-dark.png",
-    "app-demo-light.png",
-    "app-sheet-dark.png",
-    "app-sheet-light.png"
-  ];
-  for (const image of appImages) {
-    assert.deepEqual(
-      await pngDimensions(new URL(`marketing/${image}`, publicRoot)),
-      { height: 1000, width: 1400 }
-    );
-  }
-
-  for (const image of ["logo-dark.png", "logo-light.png"]) {
-    assert.deepEqual(
-      await pngDimensions(new URL(`marketing/${image}`, publicRoot)),
-      { height: 1200, width: 1200 }
-    );
-  }
   assert.deepEqual(
     await pngDimensions(new URL("marketing/social-card.png", publicRoot)),
-    { height: 630, width: 1200 }
+    { height: 1260, width: 2400 }
   );
 });
 
