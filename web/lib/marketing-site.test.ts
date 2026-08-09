@@ -29,7 +29,7 @@ test("serves the account-free interactive Looper demo", async () => {
   assert.match(layout, /renderer\/src\/styles\.css/);
   assert.match(layout, /accountDialog\.css/);
   assert.match(layout, /viewportFit:\s*"cover"/);
-  assert.match(layout, /notebook calculator for Mac\./);
+  assert.match(layout, /notebook calculator\./);
   assert.match(downloadRoute, /requestedPlatform !== "macos"/);
   assert.match(downloadRoute, /available for macOS only/);
   assert.doesNotMatch(downloadRoute, /user-agent|User-Agent/);
@@ -44,10 +44,13 @@ test("publishes rich social sharing metadata with the canonical social card", as
   assert.match(layout, /twitter:\s*\{/);
   assert.match(layout, /card:\s*"summary_large_image"/);
   assert.match(layout, /\/marketing\/social-card\.png/);
-  assert.match(layout, /const siteTitle = "Looper"/);
+  assert.match(
+    layout,
+    /const siteTitle = "Looper - a smarter notebook calculator\."/
+  );
   assert.ok(
     layout.includes(
-      "Looper - a smarter notebook calculator for Mac. Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop."
+      "Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop."
     )
   );
 

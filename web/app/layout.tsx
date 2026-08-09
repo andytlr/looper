@@ -4,9 +4,9 @@ import "../../electron/src/renderer/src/styles.css";
 import "../../electron/src/renderer/src/accountDialog.css";
 import "./globals.css";
 
-const siteTitle = "Looper";
+const siteTitle = "Looper - a smarter notebook calculator.";
 const siteDescription =
-  "Looper - a smarter notebook calculator for Mac. Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop.";
+  "Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop.";
 
 export const metadata: Metadata = {
   applicationName: "Looper",
