@@ -6,7 +6,7 @@ import "./globals.css";
 
 const siteTitle = "Looper";
 const siteDescription =
-  "A smarter notebook calculator for Mac. Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop.";
+  "Looper - a smarter notebook calculator for Mac. Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop.";
 
 export const metadata: Metadata = {
   applicationName: "Looper",

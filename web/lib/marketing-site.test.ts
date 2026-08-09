@@ -47,7 +47,7 @@ test("publishes rich social sharing metadata with the canonical social card", as
   assert.match(layout, /const siteTitle = "Looper"/);
   assert.ok(
     layout.includes(
-      "A smarter notebook calculator for Mac. Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop."
+      "Looper - a smarter notebook calculator for Mac. Calculate naturally, create functions, pull live stock prices, convert currencies, and model anything over time with the magic word loop."
     )
   );
 
