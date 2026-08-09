@@ -303,6 +303,47 @@
   background: var(--library-sign-in-bg-pressed);
 }
 
+:root[data-platform="web"][data-theme="dark"] .library-download-app-button {
+  color: var(--titlebar-control-foreground);
+  background: var(--header-control-bg);
+  box-shadow: none;
+}
+
+:root[data-platform="web"][data-theme="dark"] .library-download-app-button:hover {
+  color: var(--titlebar-control-foreground-hover);
+  background: var(--header-control-bg-hover);
+}
+
+:root[data-platform="web"][data-theme="dark"] .library-download-app-button:active {
+  background: var(--header-control-bg-pressed);
+}
+
+:root[data-platform="web"][data-theme="dark"] .signed-out-download-app-action,
+:root[data-platform="web"][data-theme="dark"]
+  .mobile-marketing-action.mobile-marketing-download {
+  border-color: var(--library-card-border);
+  color: var(--text-headerbar-title);
+  background: var(--library-card-bg);
+  box-shadow: var(--library-card-shadow);
+}
+
+:root[data-platform="web"][data-theme="dark"]
+  .signed-out-download-app-action:hover,
+:root[data-platform="web"][data-theme="dark"]
+  .mobile-marketing-action.mobile-marketing-download:hover {
+  border-color: var(--library-card-border-hover);
+  color: var(--text-headerbar-title);
+  background: var(--library-card-bg-hover);
+  box-shadow: var(--library-card-shadow-hover);
+}
+
+:root[data-platform="web"][data-theme="dark"]
+  .signed-out-download-app-action:active,
+:root[data-platform="web"][data-theme="dark"]
+  .mobile-marketing-action.mobile-marketing-download:active {
+  background: var(--library-card-bg-active);
+}
+
 :root[data-platform="web"] .public-website-footer {
   width: 100%;
   max-width: 1120px;

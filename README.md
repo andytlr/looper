@@ -4,7 +4,7 @@
 
 # Looper
 
-Looper is an open-source notebook calculator for Mac and Windows. Write calculations in a natural, readable sheet, use the magic word `loop` to see how values change over time, and keep the result as a local `.loop` file you control.
+Looper is an open-source notebook calculator for Mac and Windows. Write natural, readable calculations and use the magic word `loop` to model how values change over time.
 
 [Download Looper](https://looper.app/download) · [Report an issue](https://github.com/rorourke/looper/issues)
 
@@ -48,7 +48,7 @@ To contribute, submit a pull request.
 
 ## Author
 
-Created by Ryan O'Rourke.
+Created by [Ryan O'Rourke](https://www.rourkery.com/), a Los Angeles–based interface designer whose work spans Facebook, Apple, Instagram, and OpenAI.
 
 ## License
 

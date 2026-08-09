@@ -572,7 +572,9 @@ async function getLocalSheetStorageSettings(): Promise<SheetStorageSettings> {
   const current = await settingsStore.getSettings();
   const localDirectoryPath =
     current.localDirectoryPath ??
-    defaultLocalSheetDirectoryPath(app.getPath("userData"));
+    defaultLocalSheetDirectoryPath(app.getPath("userData"), {
+      homePath: app.getPath("home")
+    });
   if (
     current.provider === "local" &&
     current.localDirectoryPath === localDirectoryPath

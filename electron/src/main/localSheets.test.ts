@@ -11,10 +11,42 @@ import {
 
 const sheetId = "11111111-1111-4111-8111-111111111111";
 
-test("new local sheets default inside Looper's unprotected app data", () => {
+test("new Mac sheets default to Looper's public iCloud Drive container", () => {
   const userDataPath = join(tmpdir(), "Looper");
+  const homePath = join(tmpdir(), "Ryan");
   assert.equal(
-    defaultLocalSheetDirectoryPath(userDataPath),
+    defaultLocalSheetDirectoryPath(userDataPath, {
+      homePath,
+      pathExists: () => true,
+      platform: "darwin"
+    }),
+    join(
+      homePath,
+      "Library",
+      "Mobile Documents",
+      "iCloud~com~nickbolton~looper~electron",
+      "Documents"
+    )
+  );
+});
+
+test("local sheet defaults fall back when iCloud Drive is unavailable", () => {
+  const userDataPath = join(tmpdir(), "Looper");
+  const homePath = join(tmpdir(), "Ryan");
+  assert.equal(
+    defaultLocalSheetDirectoryPath(userDataPath, {
+      homePath,
+      pathExists: () => false,
+      platform: "darwin"
+    }),
+    join(userDataPath, "sheets")
+  );
+  assert.equal(
+    defaultLocalSheetDirectoryPath(userDataPath, {
+      homePath,
+      pathExists: () => true,
+      platform: "win32"
+    }),
     join(userDataPath, "sheets")
   );
 });

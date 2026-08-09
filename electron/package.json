@@ -88,6 +88,13 @@
       "extendInfo": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": false
+        },
+        "NSUbiquitousContainers": {
+          "iCloud.com.nickbolton.looper.electron": {
+            "NSUbiquitousContainerIsDocumentScopePublic": true,
+            "NSUbiquitousContainerName": "Looper",
+            "NSUbiquitousContainerSupportedFolderLevels": "Any"
+          }
         }
       },
       "target": [

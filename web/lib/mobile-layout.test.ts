@@ -61,6 +61,14 @@ test("turns the mobile library into a full-width marketing page", async () => {
   );
   assert.match(
     appCss,
+    /\[data-theme="dark"\][\s\S]*\.signed-out-download-app-action,[\s\S]*\.mobile-marketing-action\.mobile-marketing-download\s*\{[^}]*border-color:\s*var\(--library-card-border\);[^}]*color:\s*var\(--text-headerbar-title\);[^}]*background:\s*var\(--library-card-bg\);[^}]*box-shadow:\s*var\(--library-card-shadow\);/s
+  );
+  assert.match(
+    appCss,
+    /\[data-theme="dark"\] \.library-download-app-button\s*\{[^}]*color:\s*var\(--titlebar-control-foreground\);[^}]*background:\s*var\(--header-control-bg\);[^}]*box-shadow:\s*none;/s
+  );
+  assert.match(
+    appCss,
     /\.mobile-marketing-concepts\s*\{[^}]*padding:\s*0;[^}]*margin-top:\s*30px;/s
   );
   assert.match(

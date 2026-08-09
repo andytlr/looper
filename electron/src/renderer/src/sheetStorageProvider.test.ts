@@ -23,9 +23,9 @@ test("promotes local files to the desktop product default", async () => {
 
   assert.match(
     main,
-    /defaultLocalSheetDirectoryPath\(app\.getPath\("userData"\)\)/
+    /defaultLocalSheetDirectoryPath\(app\.getPath\("userData"\),\s*\{\s*homePath: app\.getPath\("home"\)\s*\}\)/
   );
-  assert.doesNotMatch(main, /join\(app\.getPath\("documents"\), "Looper"\)/);
+  assert.doesNotMatch(main, /defaultLocalSheetDirectoryPath\(app\.getPath\("userData"\)\)/);
   assert.match(main, /rawProvider !== "local"/);
   assert.match(main, /stores sheets locally in the open-source desktop app/);
   assert.match(app, /const localOnlyMode = true/);

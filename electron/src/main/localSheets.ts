@@ -7,6 +7,7 @@ import {
   unlink,
   writeFile
 } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import type { Dirent } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import {
@@ -37,8 +38,36 @@ const settingsFormatVersion = 1 as const;
 const maximumLocalSheetCount = 10_000;
 const maximumLocalSheetFileBytes = CLOUD_DOCUMENT_MAX_BYTES + 64 * 1024;
 const localSheetExtension = ".loop";
+const macICloudDriveDirectoryName = "com~apple~CloudDocs";
+const macLooperICloudContainerDirectoryName =
+  "iCloud~com~nickbolton~looper~electron";
 
-export function defaultLocalSheetDirectoryPath(userDataPath: string): string {
+type DefaultLocalSheetDirectoryOptions = {
+  homePath?: string;
+  pathExists?: (path: string) => boolean;
+  platform?: NodeJS.Platform;
+};
+
+export function defaultLocalSheetDirectoryPath(
+  userDataPath: string,
+  options: DefaultLocalSheetDirectoryOptions = {}
+): string {
+  const platform = options.platform ?? process.platform;
+  const homePath = options.homePath;
+  if (platform === "darwin" && homePath) {
+    const mobileDocumentsPath = join(homePath, "Library", "Mobile Documents");
+    const iCloudDrivePath = join(
+      mobileDocumentsPath,
+      macICloudDriveDirectoryName
+    );
+    if ((options.pathExists ?? existsSync)(iCloudDrivePath)) {
+      return join(
+        mobileDocumentsPath,
+        macLooperICloudContainerDirectoryName,
+        "Documents"
+      );
+    }
+  }
   return join(userDataPath, "sheets");
 }
 
