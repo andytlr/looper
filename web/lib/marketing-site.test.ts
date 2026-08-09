@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import nextConfig from "../next.config.ts";
 
 const appRoot = new URL("../app/", import.meta.url);
 const publicRoot = new URL("../public/", import.meta.url);
@@ -48,6 +49,21 @@ test("publishes rich social sharing metadata with the canonical social card", as
   assert.deepEqual(
     await pngDimensions(new URL("marketing/social-card.png", publicRoot)),
     { height: 1260, width: 2400 }
+  );
+});
+
+test("allows social previews to render the canonical social card cross-origin", async () => {
+  const headerRules = await nextConfig.headers?.();
+  const socialCardRule = headerRules?.find(
+    (rule) => rule.source === "/marketing/social-card.png"
+  );
+
+  assert.ok(socialCardRule);
+  assert.deepEqual(
+    socialCardRule.headers.find(
+      (header) => header.key === "Cross-Origin-Resource-Policy"
+    ),
+    { key: "Cross-Origin-Resource-Policy", value: "cross-origin" }
   );
 });
 

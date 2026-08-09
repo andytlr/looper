@@ -22,7 +22,15 @@ const nextConfig: NextConfig = {
     }
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/marketing/social-card.png",
+        headers: [
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" }
+        ]
+      }
+    ];
   }
 };
 
