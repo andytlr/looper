@@ -39,8 +39,7 @@ const maximumLocalSheetCount = 10_000;
 const maximumLocalSheetFileBytes = CLOUD_DOCUMENT_MAX_BYTES + 64 * 1024;
 const localSheetExtension = ".loop";
 const macICloudDriveDirectoryName = "com~apple~CloudDocs";
-const macLooperICloudContainerDirectoryName =
-  "iCloud~com~nickbolton~looper~electron";
+const macLooperICloudDirectoryName = "Looper";
 
 type DefaultLocalSheetDirectoryOptions = {
   homePath?: string;
@@ -61,11 +60,7 @@ export function defaultLocalSheetDirectoryPath(
       macICloudDriveDirectoryName
     );
     if ((options.pathExists ?? existsSync)(iCloudDrivePath)) {
-      return join(
-        mobileDocumentsPath,
-        macLooperICloudContainerDirectoryName,
-        "Documents"
-      );
+      return join(iCloudDrivePath, macLooperICloudDirectoryName);
     }
   }
   return join(userDataPath, "sheets");

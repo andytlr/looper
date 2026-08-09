@@ -20,22 +20,6 @@ test("macOS packages register the restrictive ATS after-pack hook", async () => 
   );
 });
 
-test("macOS packages expose Looper's iCloud document container in Finder", async () => {
-  const packageJson = JSON.parse(
-    await readFile(new URL("../../package.json", import.meta.url), "utf8")
-  );
-  assert.deepEqual(
-    packageJson.build?.mac?.extendInfo?.NSUbiquitousContainers?.[
-      "iCloud.com.nickbolton.looper.electron"
-    ],
-    {
-      NSUbiquitousContainerIsDocumentScopePublic: true,
-      NSUbiquitousContainerName: "Looper",
-      NSUbiquitousContainerSupportedFolderLevels: "Any"
-    }
-  );
-});
-
 test("the macOS after-pack hook removes Electron Builder's broad ATS exception", {
   skip: process.platform === "darwin" ? false : "requires macOS plutil"
 }, async () => {

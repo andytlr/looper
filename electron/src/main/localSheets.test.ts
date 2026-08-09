@@ -11,7 +11,7 @@ import {
 
 const sheetId = "11111111-1111-4111-8111-111111111111";
 
-test("new Mac sheets default to Looper's public iCloud Drive container", () => {
+test("new Mac sheets default to a Looper folder in iCloud Drive", () => {
   const userDataPath = join(tmpdir(), "Looper");
   const homePath = join(tmpdir(), "Ryan");
   assert.equal(
@@ -24,8 +24,8 @@ test("new Mac sheets default to Looper's public iCloud Drive container", () => {
       homePath,
       "Library",
       "Mobile Documents",
-      "iCloud~com~nickbolton~looper~electron",
-      "Documents"
+      "com~apple~CloudDocs",
+      "Looper"
     )
   );
 });
