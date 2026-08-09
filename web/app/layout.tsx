@@ -4,10 +4,41 @@ import "../../electron/src/renderer/src/styles.css";
 import "../../electron/src/renderer/src/accountDialog.css";
 import "./globals.css";
 
+const siteTitle = "Looper — Notebook calculations that change over time";
+const siteDescription =
+  "An open-source notebook calculator for Mac and Windows. Write natural calculations and use loop to model how values change over time.";
+
 export const metadata: Metadata = {
   applicationName: "Looper",
-  description: "A fast, live calculation sheet for exploring numbers over time.",
-  title: "Looper"
+  alternates: {
+    canonical: "/"
+  },
+  authors: [{ name: "Ryan O'Rourke", url: "https://www.rourkery.com/" }],
+  description: siteDescription,
+  metadataBase: new URL("https://looper.app"),
+  openGraph: {
+    description: siteDescription,
+    images: [
+      {
+        alt: "Looper showing a mortgage calculation changing year by year",
+        height: 630,
+        url: "/marketing/social-card.png",
+        width: 1200
+      }
+    ],
+    locale: "en_US",
+    siteName: "Looper",
+    title: siteTitle,
+    type: "website",
+    url: "/"
+  },
+  title: siteTitle,
+  twitter: {
+    card: "summary_large_image",
+    description: siteDescription,
+    images: ["/marketing/social-card.png"],
+    title: siteTitle
+  }
 };
 
 export const viewport: Viewport = {
