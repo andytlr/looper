@@ -46,6 +46,7 @@ export type EvaluatedValue = {
   value: number;
   exactValue?: string;
   kind: ValueKind;
+  currencyCode?: string;
   formatted: string;
   isLooped: boolean;
 };

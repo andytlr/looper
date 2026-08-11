@@ -300,6 +300,11 @@ function syntaxClassForToken(
   if (/^[(),:{}]$/.test(token)) return "syntax-paren";
 
   const normalized = normalizeName(token);
+  const typedCurrencyLiteral = /\b[A-Za-z]{3}\$[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?/i.test(source);
+  const currencyConversion = /\b[A-Za-z]{3}\$?(?:\s*\$?\s*(?:\d[\d,.]*))?\s+in\s+[A-Za-z]{3}\b/i.test(source) ||
+    /(?:\$?[\d,.]+|\))\s+[A-Za-z]{3}\s+in\s+[A-Za-z]{3}\b/i.test(source);
+  if (currencyConversion && normalized === "in") return "syntax-reserved";
+  if ((currencyConversion || typedCurrencyLiteral) && /^[a-z]{3}$/.test(normalized)) return "syntax-stock";
   if (normalized === "loop") return "syntax-loop";
   if (normalized === "pi" || token === "π") return "syntax-number";
   if (nativeReservedWords.has(normalized)) return "syntax-reserved";

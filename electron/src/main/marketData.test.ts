@@ -85,6 +85,22 @@ describe("Yahoo Finance price data", () => {
     assert.equal(requestedSymbols.length, 3);
   });
 
+  test("maps synthetic currency pairs to Yahoo Finance FX symbols", async () => {
+    let requestedSymbol = "";
+    const client = createMarketDataClient({
+      fetch: async (input) => {
+        const url = new URL(input instanceof Request ? input.url : input.toString());
+        requestedSymbol = decodeURIComponent(url.pathname.split("/").at(-1) ?? "");
+        return jsonResponse(yahooChart(1.5));
+      }
+    });
+
+    assert.deepEqual(await client.fetchStockQuotes(["fx_usd_aud"]), {
+      FX_USD_AUD: { price: 1.5 }
+    });
+    assert.equal(requestedSymbol, "USDAUD=X");
+  });
+
   test("returns successful symbols when another Yahoo quote is unavailable", async () => {
     const fakeFetch: typeof fetch = async (input) => {
       const url = new URL(input instanceof Request ? input.url : input.toString());

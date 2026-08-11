@@ -56,6 +56,8 @@ function normalizeStockSymbols(value: unknown): string[] {
 }
 
 function yahooFinanceSymbolFor(symbol: string): string {
+  const currencyPair = symbol.match(/^FX_([A-Z]{3})_([A-Z]{3})$/);
+  if (currencyPair) return `${currencyPair[1]}${currencyPair[2]}=X`;
   return yahooFinanceSymbolMappings[symbol] ?? symbol;
 }
 

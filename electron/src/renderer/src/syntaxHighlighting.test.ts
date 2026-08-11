@@ -267,6 +267,17 @@ answer = abs(5)`;
     );
   });
 
+  test("highlights ISO currency codes and the conversion keyword", () => {
+    const source = "holiday = USD$300 in jpy";
+    const evaluation = evaluateLooperText(source, 0, { FX_USD_JPY: { price: 150 } });
+    const context = buildSyntaxHighlightContext(source, evaluation);
+    const tokens = lineTokens(source, evaluation, context, 0);
+
+    assert.deepEqual(classesForText(tokens, "USD"), ["syntax-stock"]);
+    assert.deepEqual(classesForText(tokens, "in"), ["syntax-reserved"]);
+    assert.deepEqual(classesForText(tokens, "jpy"), ["syntax-stock"]);
+  });
+
   test("highlights loop references and marks sheet assignments as errors", () => {
     const source = `value = loop * 2
 loop = 8`;

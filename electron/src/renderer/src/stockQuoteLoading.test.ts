@@ -26,4 +26,18 @@ describe("stock quote loading presentation", () => {
       false
     );
   });
+
+  test("marks a currency conversion as loading while its FX pair is in flight", () => {
+    const evaluation = evaluateLooperText("holiday = 3000 AUD in JPY", 0);
+    const conversion = evaluation.lines[0].evaluations[0];
+
+    assert.equal(
+      evaluationWaitsForStockQuote(conversion, new Set(["FX_AUD_JPY"])),
+      true
+    );
+    assert.equal(
+      evaluationWaitsForStockQuote(conversion, new Set(["FX_USD_JPY"])),
+      false
+    );
+  });
 });

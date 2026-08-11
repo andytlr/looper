@@ -1,6 +1,6 @@
 # Live market prices
 
-Looper retrieves current stock and cryptocurrency prices from Yahoo Finance's chart service.
+Looper retrieves current stock, cryptocurrency, and foreign-exchange prices from Yahoo Finance's chart service.
 There are no API keys, provider accounts, or market-data settings for users to configure.
 
 ## Supported expressions
@@ -9,6 +9,13 @@ There are no API keys, provider accounts, or market-data settings for users to c
 - `$MSFT * 5` values a five-share holding at Microsoft's latest available price.
 - Crypto aliases such as `$BTC` and `$ETH` map to Yahoo Finance pairs such as `BTC-USD`
   and `ETH-USD`.
+- `300 USD in AUD`, `$300 usd in aud`, and `USD$300 in AUD` convert an amount using
+  the latest available exchange rate. Currency codes are case-insensitive.
+- Typed literals such as `AUD$2400` retain their currency through calculations, and converted
+  results use the target currency's symbol and formatting (for example, euros or yen).
+
+Currency values can be multiplied or divided by ordinary numbers. Adding or subtracting two
+differently typed currencies produces an error; convert one side to the other's currency first.
 
 Live market data is intentionally price-only. Quote modifiers such as `.dayhigh`, `.marketcap`,
 `.pe`, and `.volume` are not supported. Older sheets that use a modifier receive a clear

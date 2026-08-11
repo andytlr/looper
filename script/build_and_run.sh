@@ -17,6 +17,7 @@ APP_DIR="$ROOT_DIR/electron"
 RELEASE_DIR="$APP_DIR/release"
 INSTALL_BUNDLE="$HOME/Applications/Looper.app"
 LEGACY_INSTALL_BUNDLE="$HOME/Applications/Looper Electron.app"
+STAGING_ROOT="${TMPDIR:-/tmp}"
 STAGING_DIR=""
 
 cleanup_staging() {
@@ -25,7 +26,7 @@ cleanup_staging() {
   fi
 
   case "$STAGING_DIR" in
-    "$ROOT_DIR"/.looper-package.*)
+    "$STAGING_ROOT"/looper-package.*)
       rm -rf "$STAGING_DIR"
       ;;
     *)
@@ -97,7 +98,7 @@ clean_packaging_output() {
 build_app() {
   local pnpm_bin
   pnpm_bin="$(find_pnpm)"
-  STAGING_DIR="$(mktemp -d "$ROOT_DIR/.looper-package.XXXXXX")"
+  STAGING_DIR="$(mktemp -d "$STAGING_ROOT/looper-package.XXXXXX")"
 
   cd "$APP_DIR"
   "$pnpm_bin" build

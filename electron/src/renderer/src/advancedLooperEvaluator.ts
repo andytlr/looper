@@ -19,6 +19,7 @@ export type ResolvedGlobalValue = {
   value: number;
   exactValue?: string;
   kind: ValueKind;
+  currencyCode?: string;
   isLooped: boolean;
   sourceName?: string;
 };
@@ -42,7 +43,7 @@ export type AdvancedLooperEvaluatorOptions = {
 type OperatorValue = "+" | "-" | "*" | "/" | "^";
 
 type Token =
-  | { type: "number"; value: Decimal; kind: ValueKind }
+  | { type: "number"; value: Decimal; kind: ValueKind; currencyCode?: string }
   | { type: "identifier"; value: string }
   | { type: "stock"; symbol: string; modifier?: string }
   | { type: "operator"; value: OperatorValue }
@@ -51,17 +52,19 @@ type Token =
   | { type: "eof"; value: "" };
 
 type ExpressionNode =
-  | { type: "number"; value: Decimal; kind: ValueKind }
+  | { type: "number"; value: Decimal; kind: ValueKind; currencyCode?: string }
   | { type: "identifier"; name: string }
   | { type: "stock"; symbol: string; modifier?: string }
   | { type: "unary"; operator: "+" | "-"; operand: ExpressionNode }
   | { type: "binary"; operator: OperatorValue; left: ExpressionNode; right: ExpressionNode }
+  | { type: "currency-conversion"; amount: ExpressionNode; sourceCurrency: string; targetCurrency: string }
   | { type: "call"; name: string; args: ExpressionNode[] }
   | { type: "section"; reducer: SectionReducer };
 
 type RawValue = {
   value: Decimal;
   kind: ValueKind;
+  currencyCode?: string;
   isLooped: boolean;
   sourceName?: string;
 };
@@ -179,9 +182,21 @@ export function extractStockSymbols(text: string): string[] {
     for (const match of code.matchAll(/\$([_A-Za-z][_A-Za-z0-9]*)(?:\.[_A-Za-z][_A-Za-z0-9]*)?/g)) {
       symbols.add(match[1].toUpperCase());
     }
+    for (const match of code.matchAll(/\b([A-Za-z]{3})\s+in\s+([A-Za-z]{3})\b/gi)) {
+      symbols.add(currencyRateSymbol(match[1], match[2]));
+    }
+    for (const match of code.matchAll(
+      /\b([A-Za-z]{3})\$[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?\s+in\s+([A-Za-z]{3})\b/gi
+    )) {
+      symbols.add(currencyRateSymbol(match[1], match[2]));
+    }
   }
 
   return Array.from(symbols).sort((left, right) => left.localeCompare(right));
+}
+
+function currencyRateSymbol(sourceCurrency: string, targetCurrency: string): string {
+  return `FX_${sourceCurrency.toUpperCase()}_${targetCurrency.toUpperCase()}`;
 }
 
 export function extractGlobalVariableAssignments(
@@ -495,7 +510,7 @@ export class AdvancedLooperDocumentEvaluator {
   private evaluateNode(node: ExpressionNode, context: ExpressionContext): RawValue {
     switch (node.type) {
       case "number":
-        return { value: node.value, kind: node.kind, isLooped: false };
+        return { value: node.value, kind: node.kind, currencyCode: node.currencyCode, isLooped: false };
       case "identifier":
         return this.resolveIdentifier(node.name, context);
       case "stock":
@@ -510,11 +525,39 @@ export class AdvancedLooperDocumentEvaluator {
         const left = this.evaluateNode(node.left, context);
         const right = this.evaluateNode(node.right, context);
         const value = applyOperator(node.operator, left.value, right.value);
-        return combineValues(left, right, value);
+        return combineValues(node.operator, left, right, value);
       }
+      case "currency-conversion":
+        return this.evaluateCurrencyConversion(node, context);
       case "call":
         return this.evaluateCall(node, context);
     }
+  }
+
+  private evaluateCurrencyConversion(
+    node: Extract<ExpressionNode, { type: "currency-conversion" }>,
+    context: ExpressionContext
+  ): RawValue {
+    const amount = this.evaluateNode(node.amount, context);
+    const sourceCurrency = node.sourceCurrency.toUpperCase();
+    const targetCurrency = node.targetCurrency.toUpperCase();
+    if (amount.currencyCode && amount.currencyCode !== sourceCurrency) {
+      throw new Error(`Cannot treat ${amount.currencyCode} as ${sourceCurrency}`);
+    }
+    if (sourceCurrency === targetCurrency) {
+      return { ...amount, kind: "currency", currencyCode: targetCurrency };
+    }
+    const pair = currencyRateSymbol(sourceCurrency, targetCurrency);
+    const quote = this.quotes.get(pair);
+    if (!quote) {
+      throw new Error(`Currency rate ${sourceCurrency} to ${targetCurrency} is loading or unavailable`);
+    }
+    return {
+      value: amount.value.times(String(quote.price)),
+      kind: "currency",
+      currencyCode: targetCurrency,
+      isLooped: amount.isLooped
+    };
   }
 
   private evaluateCall(node: Extract<ExpressionNode, { type: "call" }>, context: ExpressionContext): RawValue {
@@ -526,6 +569,7 @@ export class AdvancedLooperDocumentEvaluator {
       return {
         value: mathFunction(argument.value),
         kind: argument.kind === "currency" ? "currency" : "decimal",
+        currencyCode: argument.currencyCode,
         isLooped: argument.isLooped
       };
     }
@@ -550,6 +594,7 @@ export class AdvancedLooperDocumentEvaluator {
           : argument.kind === "currency"
             ? "currency"
             : "decimal",
+        currencyCode: name === "sign" ? undefined : argument.currencyCode,
         isLooped: argument.isLooped
       };
     }
@@ -646,6 +691,7 @@ export class AdvancedLooperDocumentEvaluator {
     return {
       value: averageValues(values),
       kind: combineKinds(values.map((value) => value.kind)),
+      currencyCode: commonCurrencyCode(values),
       isLooped: true
     };
   }
@@ -740,6 +786,7 @@ export class AdvancedLooperDocumentEvaluator {
     return {
       value: decimalFromResolvedValue(resolved),
       kind: resolved.kind,
+      currencyCode: resolved.currencyCode,
       isLooped: resolved.isLooped,
       sourceName: normalizeName(name)
     };
@@ -791,6 +838,7 @@ export class AdvancedLooperDocumentEvaluator {
     return {
       value,
       kind: combineKinds(values.map((item) => item.kind)),
+      currencyCode: commonCurrencyCode(values),
       isLooped: values.some((item) => item.isLooped)
     };
   }
@@ -803,9 +851,44 @@ class ExpressionParser {
   constructor(private readonly tokens: Token[]) {}
 
   parse(): ExpressionNode {
-    const expression = this.parseAdditive();
+    const expression = this.parseConversion();
     if (this.peek().type !== "eof") throw new Error("Unexpected trailing expression");
     return expression;
+  }
+
+  private parseConversion(): ExpressionNode {
+    const amount = this.parseAdditive();
+    let sourceCurrency: string | undefined;
+    if (amount.type === "number" && amount.currencyCode) {
+      sourceCurrency = amount.currencyCode;
+    } else if (this.isCurrencyCode(this.peek())) {
+      const source = this.advance();
+      if (source.type === "identifier") sourceCurrency = source.value.toUpperCase();
+    }
+    if (!sourceCurrency) return amount;
+    const typedAmount = amount.type === "number"
+      ? { ...amount, kind: "currency" as const, currencyCode: sourceCurrency }
+      : amount;
+    if (!this.matchIdentifier("in")) return typedAmount;
+    const target = this.advance();
+    if (!this.isCurrencyCode(target)) throw new Error("Expected a three-letter target currency after in");
+    return {
+      type: "currency-conversion",
+      amount: typedAmount,
+      sourceCurrency,
+      targetCurrency: target.value.toUpperCase()
+    };
+  }
+
+  private isCurrencyCode(token: Token): token is Extract<Token, { type: "identifier" }> {
+    return token.type === "identifier" && /^[A-Za-z]{3}$/.test(token.value);
+  }
+
+  private matchIdentifier(value: string): boolean {
+    const token = this.peek();
+    if (token.type !== "identifier" || normalizeName(token.value) !== value) return false;
+    this.advance();
+    return true;
   }
 
   private parseAdditive(): ExpressionNode {
@@ -862,7 +945,7 @@ class ExpressionParser {
     }
 
     if (token.type === "paren" && token.value === "(") {
-      const expression = this.parseAdditive();
+      const expression = this.parseConversion();
       this.consumeParen(")", "Expected closing parenthesis");
       return expression;
     }
@@ -874,7 +957,7 @@ class ExpressionParser {
     const args: ExpressionNode[] = [];
     if (this.matchParen(")")) return args;
     do {
-      args.push(this.parseAdditive());
+      args.push(this.parseConversion());
     } while (this.matchComma());
     this.consumeParen(")", "Expected closing parenthesis");
     return args;
@@ -928,6 +1011,22 @@ function tokenize(expression: string): Token[] {
     if (/\s/.test(char)) {
       index += 1;
       continue;
+    }
+
+    if (/[A-Za-z]/.test(char)) {
+      const currencyLiteral = expression.slice(index).match(
+        /^([A-Za-z]{3})\$([+-]?)((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)/
+      );
+      if (currencyLiteral) {
+        tokens.push({
+          type: "number",
+          value: new Decimal(`${currencyLiteral[2]}${currencyLiteral[3].replace(/,/g, "")}`),
+          kind: "currency",
+          currencyCode: currencyLiteral[1].toUpperCase()
+        });
+        index += currencyLiteral[0].length;
+        continue;
+      }
     }
 
     if (char === "$" && /[A-Za-z_]/.test(expression[index + 1] ?? "")) {
@@ -1187,12 +1286,53 @@ function applyOperator(operator: OperatorValue, left: Decimal, right: Decimal): 
   return left.pow(right);
 }
 
-function combineValues(left: RawValue, right: RawValue, value: Decimal): RawValue {
+function combineValues(
+  operator: OperatorValue,
+  left: RawValue,
+  right: RawValue,
+  value: Decimal
+): RawValue {
+  if (operator === "*" && left.currencyCode && right.currencyCode) {
+    throw new Error(`Cannot multiply ${left.currencyCode} by ${right.currencyCode}`);
+  }
+  if (
+    operator === "/" &&
+    left.currencyCode &&
+    right.currencyCode &&
+    left.currencyCode !== right.currencyCode
+  ) {
+    throw new Error(`Cannot divide ${left.currencyCode} by ${right.currencyCode}`);
+  }
+  if (
+    (operator === "+" || operator === "-") &&
+    left.currencyCode &&
+    right.currencyCode &&
+    left.currencyCode !== right.currencyCode
+  ) {
+    throw new Error(`Cannot ${operator === "+" ? "add" : "subtract"} ${left.currencyCode} and ${right.currencyCode}`);
+  }
+  const dividesMatchingCurrencies = operator === "/" &&
+    Boolean(left.currencyCode) &&
+    left.currencyCode === right.currencyCode;
+  const currencyCode = dividesMatchingCurrencies
+    ? undefined
+    : left.currencyCode ?? right.currencyCode;
   return {
     value,
-    kind: combineKinds([left.kind, right.kind]),
+    kind: dividesMatchingCurrencies
+      ? "decimal"
+      : combineKinds([left.kind, right.kind]),
+    currencyCode,
     isLooped: left.isLooped || right.isLooped
   };
+}
+
+function commonCurrencyCode(values: readonly RawValue[]): string | undefined {
+  const currencies = new Set(values.flatMap((value) => value.currencyCode ? [value.currencyCode] : []));
+  if (currencies.size > 1) {
+    throw new Error(`Cannot combine different currencies: ${[...currencies].join(" and ")}`);
+  }
+  return currencies.values().next().value;
 }
 
 function combineKinds(kinds: ValueKind[]): ValueKind {
@@ -1218,13 +1358,27 @@ function formatValue(value: RawValue, decimalPlaces: number): EvaluatedValue {
     value: normalized.value.toNumber(),
     exactValue: normalized.value.toString(),
     kind: normalized.kind,
-    formatted: formatNumber(normalized.value, normalized.kind, decimalPlaces),
+    currencyCode: normalized.currencyCode,
+    formatted: formatNumber(normalized.value, normalized.kind, decimalPlaces, normalized.currencyCode),
     isLooped: normalized.isLooped
   };
 }
 
-function formatNumber(value: Decimal, kind: ValueKind, decimalPlaces: number): string {
+function formatNumber(
+  value: Decimal,
+  kind: ValueKind,
+  decimalPlaces: number,
+  currencyCode?: string
+): string {
   if (!value.isFinite()) return value.toString();
+  if (kind === "currency" && currencyCode) {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: currencyCode,
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: decimalPlaces
+    }).format(value.toNumber());
+  }
   const absoluteValue = value.abs();
   if (absoluteValue.gte(1e3)) {
     if (value.e >= 27) {
@@ -1275,6 +1429,7 @@ function resolvedGlobalValue(value: RawValue): ResolvedGlobalValue {
     value: normalized.value.toNumber(),
     exactValue: normalized.value.toString(),
     kind: normalized.kind,
+    currencyCode: normalized.currencyCode,
     isLooped: normalized.isLooped,
     sourceName: normalized.sourceName
   };

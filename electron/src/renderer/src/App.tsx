@@ -9486,7 +9486,7 @@ export function App({ configuration }: AppProps = {}): ReactElement {
                             }}
                             role={isLoopedResult ? "button" : undefined}
                             tabIndex={isLoopedResult ? 0 : undefined}
-                            title={isLoading ? "Loading stock quote" : item?.error}
+                            title={isLoading ? "Loading market price" : item?.error}
                           >
                             {line?.kind === "equation"
                               ? formatEvaluation(item, isLoading)
@@ -9543,7 +9543,7 @@ export function App({ configuration }: AppProps = {}): ReactElement {
                       )}
                       title={
                         draggedResultIsLoading
-                          ? "Loading stock quote"
+                          ? "Loading market price"
                           : draggedResult?.error
                       }
                     >
@@ -9729,7 +9729,7 @@ export function App({ configuration }: AppProps = {}): ReactElement {
                         {line.kind === "equation" ? (
                           <span
                             className={resultClassName(item, "result-value", isLoading)}
-                            title={isLoading ? "Loading stock quote" : item?.error}
+                            title={isLoading ? "Loading market price" : item?.error}
                           >
                             {formatEvaluation(item, isLoading)}
                           </span>

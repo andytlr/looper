@@ -688,4 +688,60 @@ holding = $AAPL * 10`;
     assert.match(line(result, "dayHigh")[0].error ?? "", /supports prices only/i);
     assert.match(line(result, "dayHigh")[0].error ?? "", /use \$AAPL/i);
   });
+
+  test("converts case-insensitive currency expressions and formats the target currency", () => {
+    const quotes: StockQuoteMap = {
+      FX_USD_AUD: { price: 1.5 },
+      FX_AUD_JPY: { price: 100 },
+      FX_USD_EUR: { price: 0.8 }
+    };
+    const source = `plain = 300 usd in aud
+generic = $300 USD in AUD
+prefixed = USD$300 in AUD
+holiday_budget = 3000 aud in jpy
+europe = USD$300 in eur`;
+    const result = evaluateLooperText(source, 0, quotes);
+
+    assert.deepEqual(extractStockSymbols(source), ["FX_AUD_JPY", "FX_USD_AUD", "FX_USD_EUR"]);
+    assert.equal(result.errors, 0);
+    assert.deepEqual(values(result, "plain"), [450]);
+    assert.deepEqual(values(result, "generic"), [450]);
+    assert.deepEqual(values(result, "prefixed"), [450]);
+    assert.deepEqual(values(result, "holiday_budget"), [300_000]);
+    const holiday = line(result, "holiday_budget")[0].value;
+    const europe = line(result, "europe")[0].value;
+    assert.equal(holiday?.currencyCode, "JPY");
+    assert.match(holiday?.formatted ?? "", /¥/);
+    assert.equal(europe?.currencyCode, "EUR");
+    assert.match(europe?.formatted ?? "", /€/);
+  });
+
+  test("retains typed currency metadata and rejects mixed-currency addition", () => {
+    const result = evaluateLooperText(
+      `rent = AUD$2400
+double_rent = rent * 2
+bad_total = rent + USD$20`,
+      0
+    );
+
+    assert.equal(line(result, "rent")[0].value?.currencyCode, "AUD");
+    assert.equal(line(result, "double_rent")[0].value?.currencyCode, "AUD");
+    assert.match(line(result, "bad_total")[0].error ?? "", /Cannot add AUD and USD/);
+  });
+
+  test("accepts signs before and after an ISO-prefixed currency marker", () => {
+    const result = evaluateLooperText(
+      `after_marker = abs(EUR$-250)
+before_literal = abs(-EUR$250)
+positive = EUR$+250`,
+      0
+    );
+
+    assert.equal(result.errors, 0);
+    assert.deepEqual(values(result, "after_marker"), [250]);
+    assert.deepEqual(values(result, "before_literal"), [250]);
+    assert.deepEqual(values(result, "positive"), [250]);
+    assert.equal(line(result, "after_marker")[0].value?.currencyCode, "EUR");
+    assert.match(line(result, "after_marker")[0].value?.formatted ?? "", /€/);
+  });
 });
